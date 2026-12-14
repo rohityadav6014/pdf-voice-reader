@@ -20,6 +20,17 @@
   new MutationObserver(() => { if (!$('recent').hidden) $('recent').classList.add('in'); })
     .observe($('recent'), { attributes: true, attributeFilter: ['hidden'] });
 
+  /* ---------- The two big choice boxes ---------- */
+  // Clicking anywhere on the upload box opens the file chooser (the button itself already does).
+  $('dropZone').addEventListener('click', e => {
+    if (e.target.closest('label, input')) return;
+    $('fileInput').click();
+  });
+  // The record box acts like a button for keyboard users too.
+  $('openRecorder').addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('openRecorder').click(); }
+  });
+
   /* ---------- Reviews ---------- */
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const starsHtml = n => '★★★★★'.split('').map((s, i) => `<span class="${i < Math.round(n) ? '' : 'off'}">★</span>`).join('');

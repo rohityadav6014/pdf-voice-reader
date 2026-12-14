@@ -10,7 +10,7 @@
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=22">
+  <link rel="stylesheet" href="css/styles.css?v=23">
 </head>
 <body>
   <header class="topbar">
@@ -30,38 +30,70 @@
   <section id="uploadScreen" class="upload-screen">
     <div class="home-bg" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="home">
-      <div class="hero">
+      <div class="hero hero-stacked">
         <div class="hero-copy">
           <p class="eyebrow"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span lang="hi">सुनो</span> · listen &nbsp;+&nbsp; notes</p>
           <h1>Listen to your <span class="grad-text">study material.</span></h1>
-          <p class="lead">Sunotes reads your PDF and Word files aloud in a clear voice, in English or हिन्दी,
-            and makes simple notes for every page.</p>
-          <ul class="hero-points">
-            <li>Start from any word with a double-click</li>
-            <li>Pick up exactly where you stopped last time</li>
-            <li>Your files never leave your device</li>
-          </ul>
-        </div>
-
-        <div class="hero-actions">
-        <div id="dropZone" class="drop-zone" tabindex="0">
-          <svg class="drop-icon" viewBox="0 0 48 48" aria-hidden="true">
-            <path d="M14 6h14l10 10v24a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
-            <path d="M28 6v10h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
-            <path d="M24 34V22m-5 5 5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <p class="drop-title">Drop a PDF or Word file here</p>
-          <p class="hint">or</p>
-          <label class="btn btn-primary btn-lg" for="fileInput">Choose a file</label>
-          <input type="file" id="fileInput" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
-          <p class="hint">PDF or .docx</p>
-        </div>
-        <button class="record-cta" id="openRecorder">
-          <span class="record-cta-icon" aria-hidden="true">🎙</span>
-          <span><b>Record a lecture instead</b><small>Speak in Hindi, Hinglish or English → smart notes, mind map &amp; flowcharts</small></span>
-        </button>
+          <p class="lead">Upload a PDF or Word file to hear it read aloud, or record a lecture —
+            Sunotes turns both into clear notes, mind maps and flowcharts, in English or हिन्दी.</p>
         </div>
       </div>
+
+      <div class="choice-grid">
+        <div id="dropZone" class="choice-card choice-upload" tabindex="0" role="button" aria-label="Upload a PDF or Word file">
+          <div class="choice-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+              <path d="M14 6h14l10 10v24a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M28 6v10h10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+              <path class="arrow" d="M24 35V23m-5 5 5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="choice-tag">PDF · Word (.docx)</span>
+          <h2>Upload a file</h2>
+          <p class="choice-desc">Drop your notes, chapter or book here and listen to it like an audiobook.</p>
+          <ul class="choice-list">
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Read aloud in English or हिन्दी</li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Double-click any word to start there</li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Page notes + AI smart notes</li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Resume where you stopped</li>
+          </ul>
+          <div class="choice-action">
+            <label class="btn btn-primary btn-lg" for="fileInput">Choose a file</label>
+            <span class="choice-hint">or drag &amp; drop it anywhere in this box</span>
+          </div>
+          <input type="file" id="fileInput" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+          <div class="drop-overlay" aria-hidden="true">Drop it here ✨</div>
+        </div>
+
+        <div id="openRecorder" class="choice-card choice-record" tabindex="0" role="button" aria-label="Record a lecture">
+          <div class="choice-icon mic" aria-hidden="true">
+            <span class="ring"></span><span class="ring"></span>
+            <svg viewBox="0 0 48 48">
+              <rect x="17" y="6" width="14" height="24" rx="7" fill="none" stroke="currentColor" stroke-width="2.6"/>
+              <path d="M11 22a13 13 0 0 0 26 0M24 35v7m-7 0h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="choice-tag">Hindi · Hinglish · English</span>
+          <h2>Record a lecture</h2>
+          <p class="choice-desc">Speak or record your class, and get complete study notes made for you.</p>
+          <ul class="choice-list">
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Your words appear live as you speak</li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Converted to full English or हिन्दी</li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Mind map, topic map &amp; flowcharts</li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download as Word or PDF</li>
+          </ul>
+          <div class="choice-action">
+            <span class="btn btn-primary btn-lg">Start recording</span>
+            <span class="choice-hint">works in Chrome, Edge, Android &amp; iPhone</span>
+          </div>
+        </div>
+      </div>
+
+      <ul class="hero-points">
+        <li>Your files stay on your device</li>
+        <li>Pick up exactly where you stopped</li>
+        <li>Free to use</li>
+      </ul>
 
       <section id="recent" class="recent reveal" hidden>
         <h2>Continue where you left off</h2>
@@ -161,10 +193,14 @@
   <!-- Record a lecture -->
   <section id="recordScreen" class="record-screen" hidden>
     <div class="record-inner">
-      <h1>Record a lecture</h1>
-      <p class="lead">Speak in Hindi, Hinglish or English. Sunotes writes it down, then turns it into full notes with a mind map and flowcharts, in English or हिन्दी.</p>
-      <div class="record-card">
-        <div class="record-options">
+      <div class="record-head">
+        <h1>Record a lecture</h1>
+        <p class="lead">Speak in Hindi, Hinglish or English. Sunotes writes it down, then turns it into full notes with a mind map and flowcharts, in English or हिन्दी.</p>
+      </div>
+
+      <div class="record-grid">
+        <section class="rec-box rec-settings">
+          <h2><span class="step">1</span> Choose languages</h2>
           <div class="field">
             <label class="field-label" for="recLang">I'm speaking</label>
             <select id="recLang">
@@ -180,21 +216,43 @@
               <button data-lang="hi">हिन्दी</button>
             </div>
           </div>
-        </div>
-        <div class="record-main">
-          <button class="rec-btn" id="recBtn"><span class="rec-dot" aria-hidden="true"></span><span id="recBtnText">Start recording</span></button>
-          <span id="recTime" class="rec-time">0:00</span>
-        </div>
-        <p id="recUnsupported" class="rec-note" hidden>Speech recording works in Chrome, Edge, Android or a recent iPhone. You can still type or paste text below.</p>
-        <label class="field-label" for="recText">What you said (you can edit it)</label>
-        <textarea id="recText" rows="9" placeholder="Your words appear here as you speak… You can also paste or type text."></textarea>
-        <p id="recInterim" class="rec-interim" aria-live="polite"></p>
-        <div class="record-actions">
-          <button class="btn btn-quiet" id="recClear">Clear</button>
+          <p class="small muted">Tip: speak clearly and close to the mic. Pauses are fine — recording keeps going until you stop it.</p>
+        </section>
+
+        <section class="rec-box rec-control">
+          <h2><span class="step">2</span> Record</h2>
+          <button class="rec-btn" id="recBtn">
+            <span class="rec-circle" aria-hidden="true">
+              <span class="ring"></span><span class="ring"></span>
+              <svg viewBox="0 0 48 48"><rect x="17" y="6" width="14" height="24" rx="7" fill="currentColor"/><path d="M11 22a13 13 0 0 0 26 0M24 35v7m-7 0h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+            </span>
+            <span id="recBtnText">Start recording</span>
+          </button>
+          <div class="rec-live">
+            <span class="rec-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span id="recTime" class="rec-time">0:00</span>
+          </div>
+          <p id="recUnsupported" class="rec-note" hidden>Speech recording works in Chrome, Edge, Android or a recent iPhone. You can still type or paste text below.</p>
+        </section>
+
+        <section class="rec-box rec-transcript">
+          <div class="rec-box-head">
+            <h2><span class="step">3</span> What you said <small class="muted">(you can edit it)</small></h2>
+            <button class="btn btn-quiet" id="recClear">Clear</button>
+          </div>
+          <textarea id="recText" placeholder="Your words appear here as you speak… You can also paste or type text." aria-label="What you said"></textarea>
+          <p id="recInterim" class="rec-interim" aria-live="polite"></p>
+        </section>
+
+        <section class="rec-box rec-make">
+          <div>
+            <h2><span class="step">4</span> Make smart notes</h2>
+            <p class="small muted">Full notes, topic map, mind map and flowcharts, made by Google Gemini. Takes about a minute.</p>
+          </div>
           <button class="btn btn-primary btn-lg" id="recMake">✨ Make smart notes</button>
-        </div>
-        <p class="small muted">Your browser turns speech into text (Chrome uses Google's speech service). Smart notes are made by Google Gemini.</p>
+        </section>
       </div>
+      <p class="small muted rec-foot">Your browser turns speech into text (Chrome uses Google's speech service). Smart notes are made by Google Gemini.</p>
     </div>
   </section>
 
@@ -390,21 +448,21 @@
   <div id="printArea" class="print-area"></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="js/analytics.js?v=22"></script>
-  <script src="js/text-utils.js?v=22"></script>
-  <script src="js/notes.js?v=22"></script>
-  <script src="js/translate.js?v=22"></script>
-  <script src="js/voices.js?v=22"></script>
-  <script src="js/viewer.js?v=22"></script>
-  <script src="js/docview.js?v=22"></script>
-  <script src="js/library.js?v=22"></script>
-  <script src="js/timing.js?v=22"></script>
-  <script src="js/reader.js?v=22"></script>
-  <script src="js/music.js?v=22"></script>
-  <script src="js/recorder.js?v=22"></script>
-  <script src="js/smartnotes.js?v=22"></script>
-  <script src="js/app.js?v=22"></script>
-  <script src="js/track-actions.js?v=22"></script>
-  <script src="js/home.js?v=22"></script>
+  <script src="js/analytics.js?v=23"></script>
+  <script src="js/text-utils.js?v=23"></script>
+  <script src="js/notes.js?v=23"></script>
+  <script src="js/translate.js?v=23"></script>
+  <script src="js/voices.js?v=23"></script>
+  <script src="js/viewer.js?v=23"></script>
+  <script src="js/docview.js?v=23"></script>
+  <script src="js/library.js?v=23"></script>
+  <script src="js/timing.js?v=23"></script>
+  <script src="js/reader.js?v=23"></script>
+  <script src="js/music.js?v=23"></script>
+  <script src="js/recorder.js?v=23"></script>
+  <script src="js/smartnotes.js?v=23"></script>
+  <script src="js/app.js?v=23"></script>
+  <script src="js/track-actions.js?v=23"></script>
+  <script src="js/home.js?v=23"></script>
 </body>
 </html>

@@ -120,7 +120,8 @@
 
   const drop = $('dropZone');
   ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('drag'); }));
-  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('drag'); }));
+  drop.addEventListener('dragleave', e => { if (!drop.contains(e.relatedTarget)) drop.classList.remove('drag'); });
+  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('drag'); });
   drop.addEventListener('drop', e => pickFile(e.dataTransfer.files[0]));
   drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') $('fileInput').click(); });
   // Dropping a file anywhere else shouldn't navigate away.
