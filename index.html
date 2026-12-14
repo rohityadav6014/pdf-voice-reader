@@ -10,7 +10,7 @@
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=21">
+  <link rel="stylesheet" href="css/styles.css?v=22">
 </head>
 <body>
   <header class="topbar">
@@ -28,11 +28,12 @@
 
   <!-- Upload screen -->
   <section id="uploadScreen" class="upload-screen">
+    <div class="home-bg" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="home">
       <div class="hero">
         <div class="hero-copy">
-          <p class="eyebrow"><span lang="hi">सुनो</span> · listen &nbsp;+&nbsp; notes</p>
-          <h1>Listen to your study material.</h1>
+          <p class="eyebrow"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span lang="hi">सुनो</span> · listen &nbsp;+&nbsp; notes</p>
+          <h1>Listen to your <span class="grad-text">study material.</span></h1>
           <p class="lead">Sunotes reads your PDF and Word files aloud in a clear voice, in English or हिन्दी,
             and makes simple notes for every page.</p>
           <ul class="hero-points">
@@ -62,12 +63,12 @@
         </div>
       </div>
 
-      <section id="recent" class="recent" hidden>
+      <section id="recent" class="recent reveal" hidden>
         <h2>Continue where you left off</h2>
         <ul id="recentList" class="recent-list"></ul>
       </section>
 
-      <section class="how">
+      <section class="how reveal">
         <h2>How it works</h2>
         <ol class="steps">
           <li>
@@ -85,7 +86,7 @@
         </ol>
       </section>
 
-      <section class="feature-grid">
+      <section class="feature-grid reveal">
         <div class="feature">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>
           <b>English &amp; हिन्दी</b>
@@ -106,6 +107,44 @@
           <b>Resume anytime</b>
           <p>Open the same file again to carry on from where you stopped.</p>
         </div>
+      </section>
+
+      <section id="reviews" class="reviews reveal" aria-labelledby="reviewsTitle">
+        <div class="reviews-head">
+          <div>
+            <h2 id="reviewsTitle">What students say</h2>
+            <p class="muted">Real reviews from people using Sunotes.</p>
+          </div>
+          <div class="rating-summary" id="ratingSummary">
+            <span class="rating-big" id="ratingAvg">–</span>
+            <div>
+              <div class="stars" id="ratingStars" aria-hidden="true"></div>
+              <span class="small muted" id="ratingCount">No reviews yet</span>
+            </div>
+          </div>
+        </div>
+        <div id="reviewList" class="review-list" aria-live="polite"></div>
+        <button class="btn" id="reviewMore" hidden>Show more reviews</button>
+
+        <form id="reviewForm" class="review-form" novalidate>
+          <h3>Leave your review</h3>
+          <div class="star-picker" id="starPicker" role="radiogroup" aria-label="Your rating">
+            <button type="button" role="radio" data-v="1" aria-label="1 star">★</button>
+            <button type="button" role="radio" data-v="2" aria-label="2 stars">★</button>
+            <button type="button" role="radio" data-v="3" aria-label="3 stars">★</button>
+            <button type="button" role="radio" data-v="4" aria-label="4 stars">★</button>
+            <button type="button" role="radio" data-v="5" aria-label="5 stars">★</button>
+            <span class="star-label" id="starLabel">Tap to rate</span>
+          </div>
+          <input id="reviewName" maxlength="40" placeholder="Your name (optional)" autocomplete="nickname">
+          <textarea id="reviewText" maxlength="500" rows="3" placeholder="What did you like? What should we improve?"></textarea>
+          <input type="text" id="reviewHp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="review-form-foot">
+            <span class="small muted"><span id="reviewChars">0</span>/500 · shown publicly</span>
+            <button class="btn btn-primary" type="submit" id="reviewSubmit">Post review</button>
+          </div>
+          <p id="reviewMsg" class="review-msg" role="status"></p>
+        </form>
       </section>
 
       <footer class="home-footer">Sunotes · made for focused study · files stay in your browser (text is sent to Google Gemini only when you make smart notes)<span id="statsNote" hidden> · anonymous usage counts (Google Analytics and our own stats)</span></footer>
@@ -351,20 +390,21 @@
   <div id="printArea" class="print-area"></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="js/analytics.js?v=21"></script>
-  <script src="js/text-utils.js?v=21"></script>
-  <script src="js/notes.js?v=21"></script>
-  <script src="js/translate.js?v=21"></script>
-  <script src="js/voices.js?v=21"></script>
-  <script src="js/viewer.js?v=21"></script>
-  <script src="js/docview.js?v=21"></script>
-  <script src="js/library.js?v=21"></script>
-  <script src="js/timing.js?v=21"></script>
-  <script src="js/reader.js?v=21"></script>
-  <script src="js/music.js?v=21"></script>
-  <script src="js/recorder.js?v=21"></script>
-  <script src="js/smartnotes.js?v=21"></script>
-  <script src="js/app.js?v=21"></script>
-  <script src="js/track-actions.js?v=21"></script>
+  <script src="js/analytics.js?v=22"></script>
+  <script src="js/text-utils.js?v=22"></script>
+  <script src="js/notes.js?v=22"></script>
+  <script src="js/translate.js?v=22"></script>
+  <script src="js/voices.js?v=22"></script>
+  <script src="js/viewer.js?v=22"></script>
+  <script src="js/docview.js?v=22"></script>
+  <script src="js/library.js?v=22"></script>
+  <script src="js/timing.js?v=22"></script>
+  <script src="js/reader.js?v=22"></script>
+  <script src="js/music.js?v=22"></script>
+  <script src="js/recorder.js?v=22"></script>
+  <script src="js/smartnotes.js?v=22"></script>
+  <script src="js/app.js?v=22"></script>
+  <script src="js/track-actions.js?v=22"></script>
+  <script src="js/home.js?v=22"></script>
 </body>
 </html>

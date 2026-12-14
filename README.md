@@ -49,6 +49,7 @@ If no Hindi voice shows up, add Hindi in Windows Settings → Time & language �
 - Every action (opening files, play/pause, skips, double-click starts, language, voice, speed, zoom, notes, downloads,
   resume, music, errors) is sent anonymously to Google Analytics (`G-0FCQPQX51P`) and to the site's own collector
   (`/api/track` on Vercel). No file names, document text, notes or IP addresses are stored.
+- **Reviews:** visitors rate Sunotes (1–5 stars) and comment at the bottom of the home page (`/api/reviews`); one per visitor per day, no links, bot trap; the admin can delete reviews.
 - **Admin panel:** https://sunotes-sigma.vercel.app/admin — visitors, active now, page views, files opened, listening,
   downloads, a daily chart and breakdowns (country, device, browser, referrer, file type, language, speed, skips, problems).
 - It needs two settings in the Vercel project: an **Upstash for Redis** database (Storage tab, free plan) connected to

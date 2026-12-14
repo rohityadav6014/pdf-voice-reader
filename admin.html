@@ -8,8 +8,8 @@
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=18">
-  <link rel="stylesheet" href="css/admin.css?v=18">
+  <link rel="stylesheet" href="css/styles.css?v=19">
+  <link rel="stylesheet" href="css/admin.css?v=19">
 </head>
 <body class="admin">
   <header class="topbar">
@@ -89,6 +89,10 @@
           <div class="card-head"><h2>What people do</h2><span class="small muted">all actions in this period</span></div>
           <div id="actions" class="meter-list two-col"></div>
         </div>
+        <div class="card span-2">
+          <div class="card-head"><h2>Reviews</h2><span class="small muted" id="adminReviewsSummary"></span></div>
+          <div id="adminReviews" class="admin-reviews"></div>
+        </div>
         <div class="card"><div class="card-head"><h2>Countries</h2></div><div id="b-country" class="meter-list"></div></div>
         <div class="card"><div class="card-head"><h2>Devices</h2></div><div id="b-device" class="meter-list"></div></div>
         <div class="card"><div class="card-head"><h2>Browsers</h2></div><div id="b-browser" class="meter-list"></div></div>
@@ -107,6 +111,6 @@
   </main>
 
   <div id="toast" class="toast" hidden></div>
-  <script src="js/admin.js?v=18"></script>
+  <script src="js/admin.js?v=19"></script>
 </body>
 </html>

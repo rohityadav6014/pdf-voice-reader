@@ -19,7 +19,7 @@
     error: 'Problems',
     record_start: 'Recordings started', record_stop: 'Recordings finished', smart_notes: 'Smart notes made (AI)',
     smart_notes_failed: 'Smart notes that failed', smart_tab: 'Smart notes tabs opened', topic_map_open: 'Topic map nodes opened',
-    download_smart_notes: 'Smart notes downloaded',
+    download_smart_notes: 'Smart notes downloaded', review_posted: 'Reviews posted',
   };
   const LABELS = {
     device: { desktop: 'Desktop', mobile: 'Mobile', tablet: 'Tablet' },
@@ -80,6 +80,7 @@
     if (!res.ok) { if (!quiet) toast(body.error || 'Something went wrong loading the stats.'); return false; }
     state.data = body;
     render();
+    loadReviews(login);
     show('dashView');
     return true;
   }
@@ -280,6 +281,33 @@
   setInterval(() => {
     if (!document.hidden && !$('dashView').hidden && getKey()) load(getKey(), true);
   }, 60000);
+
+  /* ---------- Review moderation ---------- */
+  async function loadReviews(login) {
+    try {
+      const d = await fetch('/api/reviews?limit=50', { cache: 'no-store' }).then(r => r.json());
+      $('adminReviewsSummary').textContent = d.count ? `${d.average.toFixed(1)} ★ average · ${d.count} review${d.count === 1 ? '' : 's'}` : '';
+      $('adminReviews').innerHTML = d.reviews.length ? d.reviews.map(r => `<div class="admin-review" data-id="${esc(r.id)}">
+          <div class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>
+          <p>${esc(r.text)}</p>
+          <div class="meta">${esc(r.name)} · ${new Date(r.date).toLocaleString('en-IN')}</div>
+          <button class="btn" data-del="${esc(r.id)}">Delete</button></div>`).join('') : '<p class="empty">No reviews yet</p>';
+    } catch {
+      $('adminReviews').innerHTML = '<p class="empty">Reviews could not be loaded.</p>';
+    }
+  }
+  $('adminReviews').addEventListener('click', async e => {
+    const b = e.target.closest('[data-del]');
+    if (!b) return;
+    if (!confirm('Delete this review permanently? This cannot be undone.')) return;
+    const login = getKey();
+    b.disabled = true;
+    const res = await fetch(`/api/reviews?id=${encodeURIComponent(b.dataset.del)}`, {
+      method: 'DELETE', headers: { 'X-Admin-Key': login.password, 'X-Admin-Email': login.email || '' },
+    }).catch(() => null);
+    if (res && res.ok) { toast('Review deleted.'); loadReviews(login); }
+    else { b.disabled = false; toast('Could not delete the review.'); }
+  });
 
   /* ---------- Start ---------- */
   if (/github\.io$/.test(location.hostname)) {
