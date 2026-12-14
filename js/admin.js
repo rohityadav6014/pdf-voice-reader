@@ -17,6 +17,9 @@
     recent_open: 'Reopened a recent file', recent_remove: 'Removed a recent file',
     music_toggle: 'Toggled background music', music_volume: 'Changed music volume', music_source: 'Changed music source',
     error: 'Problems',
+    record_start: 'Recordings started', record_stop: 'Recordings finished', smart_notes: 'Smart notes made (AI)',
+    smart_notes_failed: 'Smart notes that failed', smart_tab: 'Smart notes tabs opened', topic_map_open: 'Topic map nodes opened',
+    download_smart_notes: 'Smart notes downloaded',
   };
   const LABELS = {
     device: { desktop: 'Desktop', mobile: 'Mobile', tablet: 'Tablet' },

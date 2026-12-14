@@ -32,6 +32,18 @@ If no Hindi voice shows up, add Hindi in Windows Settings → Time & language �
 - **Notes per page**: title, definitions and key points, in English or Hindi.
   Download as Word (.doc), text (.txt) or PDF (print → Save as PDF), or per page.
 
+## Smart notes (AI) and recording
+
+- **Record a lecture** (home page): speak in Hindi, Hinglish or English; the browser's speech recognition writes it down
+  (Chrome, Edge, Android, recent iPhones). The transcript is editable and kept as a draft on the device.
+- **Smart notes** (from a recording, or the Notes tab of any PDF/Word file): Google Gemini turns the text into complete notes
+  in English or हिन्दी — underlined topics, **bold** key words, key terms, related topics, quick revision — plus a
+  click-to-expand **topic map** (main topic → sub-types with easy meanings and key words), a **mind map**, **flowcharts**
+  for processes, and the cleaned-up transcript. Download as Word or PDF.
+- Runs on Vercel (`/api/notes`). Needs a `GEMINI_API_KEY` environment variable (Google AI Studio, free tier).
+  Limits: 5 per visitor per day and 150 per day in total (`AI_DAILY_PER_VISITOR`, `AI_DAILY_TOTAL`); the admin is not limited.
+  Identical requests are cached for 7 days. On Gemini's free tier, Google may use submitted text to improve its products.
+
 ## Analytics & admin panel
 
 - Every action (opening files, play/pause, skips, double-click starts, language, voice, speed, zoom, notes, downloads,

@@ -18,6 +18,7 @@ const BREAKDOWNS = {
   'change_speed.speed': 'speed',
   'skip.type': 'skip_type',
   'error.type': 'error_type',
+  'smart_notes.source': 'smart_source',
 };
 const PAGE_DIMENSIONS = ['country', 'device', 'browser', 'referrer', 'path'];
 

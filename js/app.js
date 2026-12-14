@@ -39,6 +39,8 @@
     ui.upload.hidden = screen !== 'upload';
     ui.loading.hidden = screen !== 'loading';
     ui.reader.hidden = screen !== 'reader';
+    $('recordScreen').hidden = screen !== 'record';
+    $('smartScreen').hidden = screen !== 'smart';
     ui.player.hidden = screen !== 'reader';
     ui.changeFile.hidden = screen !== 'reader';
     ui.fileName.hidden = screen !== 'reader';
@@ -777,6 +779,81 @@
     toast('In the print window, choose "Save as PDF" as the destination.', 5000);
     setTimeout(() => window.print(), 300);
   });
+
+  /* ---------- Record a lecture ---------- */
+  const rec = { btn: $('recBtn'), btnText: $('recBtnText'), time: $('recTime'), text: $('recText'), interim: $('recInterim'), lang: $('recLang'), target: 'en' };
+  const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+  function openRecorder() {
+    Reader.pause();
+    show('record');
+    rec.text.value = Recorder.text;
+    $('recUnsupported').hidden = Recorder.supported;
+    rec.btn.disabled = !Recorder.supported;
+    rec.btnText.textContent = Recorder.text ? 'Continue recording' : 'Start recording';
+  }
+  $('openRecorder').addEventListener('click', openRecorder);
+
+  rec.lang.value = store.get('sunotes.recLang') || 'hi-IN';
+  rec.lang.addEventListener('change', () => store.set('sunotes.recLang', rec.lang.value));
+  $('recTarget').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    rec.target = b.dataset.lang;
+    $('recTarget').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+  });
+  rec.btn.addEventListener('click', () => {
+    if (Recorder.recording) {
+      Analytics.event('record_stop', { seconds: Recorder.stop() });
+    } else if (Recorder.start(rec.lang.value)) {
+      Analytics.event('record_start', { language: rec.lang.value });
+    } else {
+      toast('Could not start recording. Check that your microphone is allowed for this site.', 6000);
+    }
+  });
+  Recorder.on('state', ({ recording }) => {
+    rec.btn.classList.toggle('recording', recording);
+    rec.btnText.textContent = recording ? 'Stop recording' : (Recorder.text ? 'Continue recording' : 'Start recording');
+    rec.lang.disabled = recording;
+  });
+  Recorder.on('tick', s => { rec.time.textContent = clock(s); });
+  Recorder.on('text', ({ finalText, interim }) => {
+    rec.text.value = finalText;
+    rec.interim.textContent = interim;
+    rec.text.scrollTop = rec.text.scrollHeight;
+  });
+  Recorder.on('error', msg => toast(msg, 7000));
+  rec.text.addEventListener('input', () => Recorder.setText(rec.text.value));
+  $('recClear').addEventListener('click', () => {
+    if (Recorder.recording) Recorder.stop();
+    Recorder.clear();
+    rec.time.textContent = '0:00';
+    rec.btnText.textContent = 'Start recording';
+  });
+  $('recMake').addEventListener('click', () => {
+    if (Recorder.recording) Analytics.event('record_stop', { seconds: Recorder.stop() });
+    const text = rec.text.value.trim();
+    if (text.length < 40) { toast('Record or type a little more first (at least a few sentences).'); return; }
+    SmartNotes.open({ text, source: 'speech', target: rec.target, title: '', back: () => show('record'), backLabel: '← Back to recording' });
+  });
+
+  /* ---------- Smart notes for the open PDF / Word file ---------- */
+  function documentText() {
+    return state.pages.map(p => {
+      const s = Reader.sentences.slice(p.first, p.last + 1).map(x => x.text).join(' ');
+      return s ? `[Page ${p.num}]\n${s}` : '';
+    }).filter(Boolean).join('\n\n');
+  }
+  $('smartFromDoc').addEventListener('click', () => {
+    const text = documentText();
+    if (text.length < 40) { toast('This file has too little readable text for smart notes.'); return; }
+    Reader.pause();
+    SmartNotes.open({
+      text, source: state.mode === 'docx' ? 'docx' : 'pdf', target: state.notesLang === 'hi' ? 'hi' : 'en',
+      title: state.docName, back: () => show('reader'), backLabel: '← Back to reading',
+    });
+  });
+  SmartNotes.init({ show, toast });
 
   /* ---------- Start-up ---------- */
   // Phones (iPhone especially) only allow speech that starts from a tap: unlock it on the first one.
