@@ -8,14 +8,15 @@
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=19">
-  <link rel="stylesheet" href="css/admin.css?v=19">
+  <link rel="stylesheet" href="css/styles.css?v=20">
+  <link rel="stylesheet" href="css/admin.css?v=20">
 </head>
 <body class="admin">
   <header class="topbar">
-    <a href="./" class="brand" title="Back to Sunotes">
-      <img class="logo" src="assets/logo.svg" alt="" width="32" height="32">
-      <span class="brand-name">Sunotes <span class="admin-tag">Admin</span></span>
+    <a href="./" class="brand" title="Back to the Sunotes home page">
+      <img class="logo" src="assets/logo.svg" alt="Sunotes logo" width="32" height="32">
+      <span class="brand-name" aria-hidden="true">Sunotes <span class="admin-tag">Admin</span></span>
+      <span class="sr-only"> admin – back to the Sunotes home page</span>
     </a>
     <div class="topbar-actions" id="adminActions" hidden>
       <div class="segmented" id="rangeToggle" role="group" aria-label="Date range">
@@ -111,6 +112,6 @@
   </main>
 
   <div id="toast" class="toast" hidden></div>
-  <script src="js/admin.js?v=19"></script>
+  <script src="js/admin.js?v=20"></script>
 </body>
 </html>
