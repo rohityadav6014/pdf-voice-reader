@@ -66,17 +66,25 @@ ${text}
 }
 
 /* ---------- Gemini ---------- */
-async function callGemini(model, prompt, jsonMode) {
+// Request options, tried in order: JSON mode with light "thinking" (faster), then without the extras
+// for models that reject a field.
+const CONFIGS = [
+  { maxOutputTokens: 12288, responseMimeType: 'application/json', thinkingConfig: { thinkingLevel: 'low' } },
+  { maxOutputTokens: 12288, responseMimeType: 'application/json' },
+  { maxOutputTokens: 12288 },
+];
+
+async function callGemini(model, prompt, config, timeoutMs) {
   const body = {
     system_instruction: { parts: [{ text: SYSTEM }] },
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
-    generationConfig: { maxOutputTokens: 16384, ...(jsonMode ? { responseMimeType: 'application/json' } : {}) },
+    generationConfig: config,
   };
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(55000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (!res.ok) {
     const err = new Error(`Gemini ${res.status}`);
@@ -96,20 +104,26 @@ async function callGemini(model, prompt, jsonMode) {
   return text;
 }
 
-/** Try each model in turn: quota, missing model or server errors move on to the next. */
+/** Try each model in turn within the time budget: quota, missing model or server errors move on to the next. */
+const BUDGET_MS = 270000; // stay inside the function's 300 s limit
 async function generate(prompt) {
+  const started = Date.now();
   let last;
   for (const model of MODELS) {
-    for (const jsonMode of [true, false]) {
+    for (let c = 0; c < CONFIGS.length; c++) {
+      const left = BUDGET_MS - (Date.now() - started);
+      if (left < 15000) throw last || Object.assign(new Error('out of time'), { status: 504 });
       try {
-        return { text: await callGemini(model, prompt, jsonMode), model };
+        return { text: await callGemini(model, prompt, CONFIGS[c], Math.min(left - 5000, 180000)), model };
       } catch (err) {
         last = err;
-        // An older/newer API that rejects the JSON-mode field: retry the same model without it.
-        if (jsonMode && err.status === 400 && /responseMimeType|Unknown name/i.test(err.detail || '')) continue;
+        console.error('gemini', model, 'config', c, err.status || err.name, String(err.detail || err.message).slice(0, 300));
+        // The model rejected a request field (e.g. thinkingConfig): retry it with simpler options.
+        if (err.status === 400 && /Unknown name|Invalid JSON payload|thinking|responseMimeType|not supported/i.test(err.detail || '')) continue;
         break;
       }
     }
+    if (last && last.name === 'TimeoutError') break; // a slow model: don't start another
     if (last && [400, 401, 403].includes(last.status) && !/not found|not supported|model/i.test(last.detail || '')) break; // bad key/request
   }
   throw last || new Error('no model available');
@@ -207,6 +221,7 @@ module.exports = async (req, res) => {
     result = await generate(buildPrompt({ text, source, target, title }));
   } catch (err) {
     const quota = err.status === 429;
+    console.error('notes failed', err.status || err.name, String(err.detail || err.message).slice(0, 300));
     return send(res, quota ? 429 : 502, {
       error: quota ? 'busy' : 'ai failed',
       message: quota ? 'The AI is busy right now (free limit reached). Please try again in a few minutes.'
