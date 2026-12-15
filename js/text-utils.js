@@ -7,7 +7,7 @@ const TextUtils = (() => {
     'pp', 'p', 'eq', 'eqs', 'e.g', 'i.e', 'cf', 'al', 'approx', 'dept', 'est', 'inc', 'ltd', 'co',
     'jan', 'feb', 'mar', 'apr', 'jun', 'jul', 'aug', 'sep', 'sept', 'oct', 'nov', 'dec', 'govt', 'rs',
   ]);
-  const MAX_SENTENCE = 200;
+  const MAX_SENTENCE = 600; // read whole sentences; only very long run-ons are split
 
   function itemHeight(item) {
     if (!item.transform) return item.height || 0;
@@ -29,6 +29,51 @@ const TextUtils = (() => {
     const heights = items.filter(it => it.str && it.str.trim()).map(itemHeight).sort((a, b) => a - b);
     const median = heights.length ? heights[Math.floor(heights.length / 2)] : 0;
 
+    // Pass 1: group items into visual lines (same baseline), so breaks are decided per line.
+    const lines = [];
+    const lineOf = new Array(items.length).fill(-1);
+    let cur = null;
+    let last = null;
+    items.forEach((item, i) => {
+      if (!item.str || !item.str.trim()) return;
+      const h = itemHeight(item);
+      const x = item.transform ? item.transform[4] : 0;
+      const y = item.transform ? item.transform[5] : 0;
+      const sameLine = last && Math.abs(last.y - y) < Math.max(h, last.h) * 0.5;
+      if (!cur || !sameLine) {
+        cur = { minX: x, maxX: x + (item.width || 0), maxH: h, text: '' };
+        lines.push(cur);
+      }
+      cur.minX = Math.min(cur.minX, x);
+      cur.maxX = Math.max(cur.maxX, x + (item.width || 0));
+      cur.maxH = Math.max(cur.maxH, h);
+      cur.text += item.str;
+      lineOf[i] = lines.length - 1;
+      last = { y, h };
+    });
+    const widths = lines.map(l => l.maxX - l.minX).sort((a, b) => a - b);
+    const fullWidth = widths.length ? widths[Math.floor(widths.length * 0.9)] : 0;
+
+    // A new line starts a new spoken piece only for headings and list items — never just because
+    // of line spacing or a font change inside a sentence, so the voice reads full stop to full stop.
+    const TERMINAL = /[.!?।:;]["')\]”’»]*$/;
+    const LIST_ITEM = /^([•▪◦●■➢►✓✔\-–]|\(?\d{1,2}[.)]|\(?[a-z][.)])\s/i;
+    const STARTS_NEW = /^[\p{Lu}\p{N}\u0900-\u097F"“'(]/u;
+    function breakBetween(prevL, curL) {
+      if (!median) return false;
+      const curText = curL.text.trim();
+      if (LIST_ITEM.test(curText)) return true;              // bullet / numbered list item
+      const prevBig = prevL.maxH >= median * 1.15;
+      const curBig = curL.maxH >= median * 1.15;
+      if (prevBig !== curBig) return true;                   // a heading starts or ends
+      if (prevBig) return false;                             // a heading wrapping onto two lines
+      const prevText = prevL.text.trim();
+      if (TERMINAL.test(prevText)) return false;             // the sentence split handles it
+      const short = fullWidth > 0 && (prevL.maxX - prevL.minX) < fullWidth * 0.6;
+      return short && prevText.length <= 90 && STARTS_NEW.test(curText); // short title-like line
+    }
+
+    // Pass 2: build the text.
     let prev = null;
     let prevH = 0;
     let headingSize = 0;
@@ -50,11 +95,8 @@ const TextUtils = (() => {
         const px = prev.transform ? prev.transform[4] + prev.width : 0;
         const py = prev.transform ? prev.transform[5] : 0;
         const sameLine = Math.abs(py - y) < Math.max(h, prevH) * 0.5;
-        if (!sameLine) {
-          const gap = Math.abs(py - y);
-          if (gap > Math.max(h, prevH) * 1.9) newBlock = true;
-          if (median && Math.abs(h - prevH) / median > 0.2) newBlock = true;
-        }
+        const li = lineOf[i];
+        if (!sameLine && li > 0) newBlock = breakBetween(lines[li - 1], lines[li]);
         if (text && !/\s$/.test(text) && !/^\s/.test(str)) {
           const endsWithHyphen = /[A-Za-z]-$/.test(text) && (prev.hasEOL || !sameLine);
           if (endsWithHyphen && /^[a-z]/.test(str)) {
@@ -153,7 +195,9 @@ const TextUtils = (() => {
     const mid = start + Math.floor((end - start) / 2);
     let best = -1;
     let bestDist = Infinity;
-    const re = /[;,:–—)]\s|\s(and|but|which|because|while|whereas|or)\s/g;
+    // Prefer ; : and dashes; fall back to commas or joining words only if there are none.
+    const strong = /[;:–—]\s/.test(text.slice(start, end));
+    const re = strong ? /[;:–—]\s/g : /[,)]\s|\s(and|but|which|because|while|whereas|or)\s/g;
     const slice = text.slice(start, end);
     let m;
     while ((m = re.exec(slice))) {

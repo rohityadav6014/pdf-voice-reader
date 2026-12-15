@@ -50,15 +50,19 @@ const Reader = (() => {
   // Judged by time, not by speechSynthesis.speaking (which phones often report wrongly):
   // if a sentence runs far longer than it should, or nothing is in progress at all, pick it up again.
   // How long a sentence should take, from the voice speed learned on this device (see timing.js).
-  const expectedMs = item => (typeof Timing !== 'undefined'
-    ? Timing.secondsFor(item.srcChars, 1, lang, rate) * 1000
-    : (item.text.length * 80) / rate);
+  // Never shorter than ~18 characters a second, so a fast learned pace can't cut a long sentence short.
+  const expectedMs = item => Math.max(
+    typeof Timing !== 'undefined' ? Timing.secondsFor(item.srcChars, 1, lang, rate) * 1000 : 0,
+    (item.text.length * 55) / rate,
+  );
   setInterval(() => {
     if (!playing || translating) return;
     const now = performance.now();
     if (current) {
       const since = now - Math.max(current.t0 || 0, lastActivity);
-      if (since < expectedMs(current) * 1.3 + 3000) return;
+      // On desktop the browser reports speaking reliably: leave a sentence alone while it's still being read.
+      if (!mobile && (speechSynthesis.speaking || speechSynthesis.pending) && since < expectedMs(current) * 4 + 15000) return;
+      if (since < expectedMs(current) * 1.8 + 6000) return;
     } else if (now - lastActivity < 6000) {
       return;
     }
@@ -168,8 +172,8 @@ const Reader = (() => {
       activate(current, my, false);
       startKeepAlive(my);
     };
-    // After an interruption a short gap avoids Chrome swallowing the next utterance.
-    if (natural) go(); else setTimeout(go, 60);
+    // After an interruption a short gap avoids the engine swallowing the next sentence.
+    if (natural) go(); else setTimeout(go, 150);
   }
 
   /** Hand one sentence to the speech engine. */
@@ -237,18 +241,32 @@ const Reader = (() => {
 
   function done(item, my, failed) {
     if (my !== token) return;
+    // A queued sentence the engine dropped before it ever started says nothing about the voice.
+    if (item !== current && !item.started) return;
     touch();
-    if (!failed && item.started) {
-      emit('spoken', { lang, chars: item.srcChars, seconds: (performance.now() - item.t0) / 1000, rate });
-    }
-    // A voice that can't speak this language "finishes" instantly; stop instead of racing through the file.
-    if (failed || (item.started && item.text.length > 25 && performance.now() - item.t0 < item.text.length * 20)) quickEnds++;
-    else quickEnds = 0;
-    if (quickEnds >= 2) {
-      quickEnds = 0;
-      emit('error', lang === 'hi' ? NO_HINDI_VOICE : 'The selected voice is not speaking. Please pick another voice from the list.');
-      pause();
+    const tooQuick = failed || (item.started && item.text.length > 25 && performance.now() - item.t0 < item.text.length * 20);
+    if (tooQuick) {
+      // The engine "finished" without speaking. Right after a skip or pause this is usually a one-off hiccup,
+      // so say the same sentence again rather than skipping it. Only a voice that keeps doing it is broken.
+      quickEnds++;
+      if (quickEnds >= 3) {
+        quickEnds = 0;
+        emit('error', lang === 'hi' ? NO_HINDI_VOICE : 'The selected voice is not speaking. Please pick another voice from the list.');
+        pause();
+        return;
+      }
+      // Stop the engine moving on to the queued sentence, ignore anything left from this attempt,
+      // then say the dropped sentence again after a short pause.
+      const again = item.i;
+      const retry = ++token;
+      current = queued = null;
+      speechSynthesis.cancel();
+      setTimeout(() => { if (token === retry && playing) speak(again); }, 400);
       return;
+    }
+    quickEnds = 0;
+    if (item.started) {
+      emit('spoken', { lang, chars: item.srcChars, seconds: (performance.now() - item.t0) / 1000, rate });
     }
     if (item !== current) return; // the next sentence already took over
     if (queued && queued.i === item.i + 1) {
@@ -281,6 +299,7 @@ const Reader = (() => {
   function play() {
     if (!sentences.length) return;
     unlock();
+    quickEnds = 0;
     playing = true;
     emit('state', { playing });
     speak(idx);
@@ -312,6 +331,7 @@ const Reader = (() => {
   /** Start playing from a sentence (used by double-click). */
   function startAt(i, fromChar = 0) {
     unlock();
+    quickEnds = 0;
     playing = true;
     emit('state', { playing });
     speak(i, lang === 'hi' ? 0 : fromChar);
